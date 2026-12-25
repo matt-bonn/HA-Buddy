@@ -12,7 +12,7 @@
 ## 📦 Installation via HACS
 
 1. Open **HACS** in Home Assistant → **Integrations** → Three-dots menu (top right) → **Custom repositories**.
-2. Add `https://github.com` with category **Integration**.
+2. Add `https://github.com/matt-bonn/HA-Buddy` with category **Integration**.
 3. Click **Download** on **HA-Buddy** and restart Home Assistant.
 4. Go to **Settings → Devices & Services → Add Integration** and search for **HA-Buddy**.
 5. Select the Voice Assist satellites and system health entities you want to monitor (you can change them anytime via **Configure**).
