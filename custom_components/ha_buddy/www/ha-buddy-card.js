@@ -273,11 +273,32 @@ class HaBuddyCardEditor extends HTMLElement {
       container.appendChild(label);
     });
 
-    const checkLabel = document.createElement('label');
+        const checkLabel = document.createElement('label');
     checkLabel.style.cssText = 'display: flex; align-items: center; gap: 8px;';
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.checked = this._config.show_status !== false;
-    checkbox.addEventListener('change', (e) => this._valueChanged('show_status', e.target.checked));
+    checkbox.addEventListener('change', (e) => {
+      this._valueChanged('show_status', e.target.checked);
+    });
     const checkText = document.createElement('span');
     checkText.textContent = 'Show status pills below face';
+
+    checkLabel.appendChild(checkbox);
+    checkLabel.appendChild(checkText);
+    container.appendChild(checkLabel);
+
+    this.appendChild(container);
+  }
+}
+
+customElements.define('ha-buddy-card', HaBuddyCard);
+customElements.define('ha-buddy-card-editor', HaBuddyCardEditor);
+
+window.customCards = window.customCards || [];
+window.customCards.push({
+  type: 'ha-buddy-card',
+  name: 'HA-Buddy Card',
+  description: 'Animated Voice Assist & System Health Face for Home Assistant',
+  preview: true
+});
