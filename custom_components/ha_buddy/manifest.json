@@ -1,0 +1,9 @@
+{
+  "domain": "ha_buddy",
+  "name": "HA-Buddy",
+  "codeowners": ["@matt-bonn"],
+  "config_flow": true,
+  "documentation": "https://github.com/matt-bonn/HA-Buddy",
+  "iot_class": "local_push",
+  "version": "1.0.0"
+}
