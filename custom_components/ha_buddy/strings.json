@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configure HA-Buddy",
+        "description": "Select the Voice Assist satellites and system entities that HA-Buddy should monitor.",
+        "data": {
+          "satellites": "Voice Assist Satellites",
+          "binary_sensors": "Monitored Services & Pings (must be 'on')",
+          "score_sensors": "Health / Mesh Score Sensors (optional)",
+          "score_threshold": "Minimum Score Threshold (%)",
+          "monitor_ip_ban": "Monitor Failed Logins & IP Bans"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Reconfigure HA-Buddy",
+        "description": "Update the entities monitored by HA-Buddy.",
+        "data": {
+          "satellites": "Voice Assist Satellites",
+          "binary_sensors": "Monitored Services & Pings (must be 'on')",
+          "score_sensors": "Health / Mesh Score Sensors (optional)",
+          "score_threshold": "Minimum Score Threshold (%)",
+          "monitor_ip_ban": "Monitor Failed Logins & IP Bans"
+        }
+      }
+    }
+  }
+}
