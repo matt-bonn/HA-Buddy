@@ -12,7 +12,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities([HaBuddyProblemBinarySensor(coordinator, entry)])
 
 class HaBuddyProblemBinarySensor(CoordinatorEntity, BinarySensorEntity):
-    _attr_name = "HA-Buddy Problem"
+    _attr_has_entity_name = True
+    _attr_name = "Problem"
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
 
     def __init__(self, coordinator, entry):
@@ -20,7 +21,7 @@ class HaBuddyProblemBinarySensor(CoordinatorEntity, BinarySensorEntity):
         self._attr_unique_id = f"{entry.entry_id}_problem"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="HA-Buddy",
+            name=entry.title,
             manufacturer="Community",
             model="ESPHome & Lovelace Companion",
         )
