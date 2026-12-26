@@ -64,6 +64,23 @@ light:
     name: "Display Backlight"
     id: backlight
     restore_mode: ALWAYS_ON
+# Color Scheme Selector in Home Assistant
+select:
+  - platform: template
+    name: "Color Scheme"
+    id: color_scheme
+    optimistic: true
+    restore_value: true
+    initial_option: "Classic Cyan"
+    options:
+      - "Classic Cyan"
+      - "Security (Emerald/Red)"
+      - "Network (Violet/Amber)"
+      - "Solar (Amber/Red)"
+      - "Monochrome (White/Orange)"
+    on_value:
+      then:
+        - component.update: round_display
 
 # Home Assistant Integration Entities
 text_sensor:
@@ -154,10 +171,36 @@ display:
         return;
       }
 
-      // === MODE 2: DRAW ANIMATED FACE ===
-      Color eye_color = Color(0, 200, 255);     // Cyan (Idle)
-      Color alert_color = Color(255, 160, 0);   // Orange (Problem)
-      Color listen_color = Color(0, 255, 120);  // Green (Listening)
+      // === MODE 2: DRAW ANIMATED FACE ===      // === MODE 2: DRAW ANIMATED FACE ===
+      Color eye_color = Color(0, 200, 255);     // Default: Classic Cyan
+      Color alert_color = Color(255, 160, 0);
+      Color listen_color = Color(0, 255, 120);
+
+      std::string scheme = id(color_scheme).state;
+      if (scheme == "Security (Emerald/Red)") {
+        eye_color = Color(16, 185, 129);
+        listen_color = Color(52, 211, 153);
+        alert_color = Color(239, 68, 68);
+      } else if (scheme == "Network (Violet/Amber)") {
+        eye_color = Color(168, 85, 247);
+        listen_color = Color(56, 189, 248);
+        alert_color = Color(245, 158, 11);
+      } else if (scheme == "Solar (Amber/Red)") {
+        eye_color = Color(245, 158, 11);
+        listen_color = Color(132, 204, 22);
+        alert_color = Color(239, 68, 68);
+      } else if (scheme == "Monochrome (White/Orange)") {
+        eye_color = Color(226, 232, 240);
+        listen_color = Color(255, 255, 255);
+        alert_color = Color(249, 115, 22);
+      }
+
+      if (has_problem) {
+        eye_color = alert_color;
+      } else if (assist == "listening") {
+        eye_color = listen_color;
+      }
+
 
       if (has_problem) {
         eye_color = alert_color;
