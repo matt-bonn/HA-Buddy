@@ -5,17 +5,22 @@ from homeassistant.helpers import selector
 
 from .const import (
     DOMAIN,
+    CONF_NAME,
     CONF_SATELLITES,
     CONF_BINARY_SENSORS,
     CONF_SCORE_SENSORS,
     CONF_SCORE_THRESHOLD,
     CONF_MONITOR_IP_BAN,
+    DEFAULT_NAME,
     DEFAULT_SCORE_THRESHOLD,
 )
 
 def _build_schema(defaults: dict) -> vol.Schema:
     return vol.Schema(
         {
+            vol.Required(
+                CONF_NAME, default=defaults.get(CONF_NAME, DEFAULT_NAME)
+            ): selector.TextSelector(),
             vol.Optional(
                 CONF_SATELLITES, default=defaults.get(CONF_SATELLITES, [])
             ): selector.EntitySelector(
@@ -55,7 +60,8 @@ class HaBuddyConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input=None):
         if user_input is not None:
-            return self.async_create_entry(title="HA-Buddy", data=user_input)
+            buddy_name = user_input.get(CONF_NAME, DEFAULT_NAME).strip() or DEFAULT_NAME
+            return self.async_create_entry(title=buddy_name, data=user_input)
 
         return self.async_show_form(
             step_id="user", data_schema=_build_schema({})
@@ -72,11 +78,13 @@ class HaBuddyOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_init(self, user_input=None):
         if user_input is not None:
+            buddy_name = user_input.get(CONF_NAME, self.config_entry.title).strip() or DEFAULT_NAME
             self.hass.config_entries.async_update_entry(
-                self.config_entry, data=user_input
+                self.config_entry, title=buddy_name, data=user_input
             )
             return self.async_create_entry(title="", data={})
 
+        current = {**self.config_entry.data, CONF_NAME: self.config_entry.title}
         return self.async_show_form(
-            step_id="init", data_schema=_build_schema(self.config_entry.data)
+            step_id="init", data_schema=_build_schema(current)
         )
