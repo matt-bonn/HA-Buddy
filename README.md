@@ -1,7 +1,7 @@
 <p align="center">
-  <img src="./custom_components/ha_buddy/icon.svg" width="140" alt="HA-Buddy Logo" />
+  <img src="custom_components/ha_buddy/icon.svg?raw=true" width="140" alt="HA-Buddy Logo" />
 </p>
-<img width="240" height="250" alt="Buddy" src="https://github.com/user-attachments/assets/3b634a8d-4c9c-4de2-ad99-79bc55723dee" />
+
 
 # 🤖 HA-Buddy – Home Assistant Desk Companion
 
@@ -11,6 +11,7 @@
 - **GUI-Driven Custom Integration:** Select your `assist_satellite` entities, critical `binary_sensor` services/pings, and health score sensors directly via the Home Assistant UI — no manual helpers or YAML automations required.
 - **Built-in Lovelace Card (`custom:ha-buddy-card`):** Automatically registered by the integration, featuring a visual card editor, blinking animations, hold-to-pet reaction, and double-click alert acknowledgment.
 - **Modular ESPHome Support:** Ready-to-use YAML configurations for ESPHome displays (starting with the *Seeed Studio Round Display + XIAO ESP32S3*), designed to easily expand to additional displays in the future.
+<p align="center"><img width="240" height="250" alt="Buddy" src="https://github.com/user-attachments/assets/3b634a8d-4c9c-4de2-ad99-79bc55723dee" /></p>
 
 ---
 
