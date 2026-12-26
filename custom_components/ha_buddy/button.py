@@ -9,7 +9,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities([HaBuddyAcknowledgeButton(coordinator, entry)])
 
 class HaBuddyAcknowledgeButton(CoordinatorEntity, ButtonEntity):
-    _attr_name = "HA-Buddy Acknowledge Alert"
+    _attr_has_entity_name = True
+    _attr_name = "Acknowledge Alert"
     _attr_icon = "mdi:check-circle-outline"
 
     def __init__(self, coordinator, entry):
@@ -17,7 +18,7 @@ class HaBuddyAcknowledgeButton(CoordinatorEntity, ButtonEntity):
         self._attr_unique_id = f"{entry.entry_id}_acknowledge"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="HA-Buddy",
+            name=entry.title,
             manufacturer="Community",
             model="ESPHome & Lovelace Companion",
         )
