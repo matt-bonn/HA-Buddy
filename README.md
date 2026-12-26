@@ -1,3 +1,4 @@
+<img width="240" height="250" alt="Buddy" src="https://github.com/user-attachments/assets/3b634a8d-4c9c-4de2-ad99-79bc55723dee" />
 
 # 🤖 HA-Buddy – Home Assistant Desk Companion
 
