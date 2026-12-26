@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/657b3700-0045-4c28-a3c6-cf21eda0f6e6
+
 # 🤖 HA-Buddy – Home Assistant Desk Companion
 
 **HA-Buddy** is an all-in-one companion ecosystem for Home Assistant that gives your smart home an expressive face — both on your desk via ESPHome displays and on your Lovelace dashboard.
