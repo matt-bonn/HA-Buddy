@@ -176,7 +176,7 @@ display:
       Color alert_color = Color(255, 160, 0);
       Color listen_color = Color(0, 255, 120);
 
-      std::string scheme = id(color_scheme).state;
+      std::string scheme = id(color_scheme).current_option().str();
       if (scheme == "Security (Emerald/Red)") {
         eye_color = Color(16, 185, 129);
         listen_color = Color(52, 211, 153);
