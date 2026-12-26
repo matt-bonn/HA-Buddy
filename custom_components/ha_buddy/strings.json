@@ -3,9 +3,10 @@
     "step": {
       "user": {
         "title": "Configure HA-Buddy",
-        "description": "Select the Voice Assist satellites and system entities that HA-Buddy should monitor.",
+        "description": "Create a dedicated HA-Buddy instance (e.g., System, Network, or Security).",
         "data": {
-          "satellites": "Voice Assist Satellites",
+          "name": "Buddy Name (e.g. HA-Buddy Security)",
+          "satellites": "Voice Assist Satellites (optional)",
           "binary_sensors": "Monitored Services & Pings (must be 'on')",
           "score_sensors": "Health / Mesh Score Sensors (optional)",
           "score_threshold": "Minimum Score Threshold (%)",
@@ -18,9 +19,10 @@
     "step": {
       "init": {
         "title": "Reconfigure HA-Buddy",
-        "description": "Update the entities monitored by HA-Buddy.",
+        "description": "Update the name and monitored entities for this HA-Buddy.",
         "data": {
-          "satellites": "Voice Assist Satellites",
+          "name": "Buddy Name",
+          "satellites": "Voice Assist Satellites (optional)",
           "binary_sensors": "Monitored Services & Pings (must be 'on')",
           "score_sensors": "Health / Mesh Score Sensors (optional)",
           "score_threshold": "Minimum Score Threshold (%)",
