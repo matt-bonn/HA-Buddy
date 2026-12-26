@@ -1,0 +1,30 @@
+<svg xmlns="http://w3.org" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#0d1b2a" />
+      <stop offset="100%" stop-color="#05080c" />
+    </radialGradient>
+    <filter id="cyanGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Äußerer runder Gehäuse-Rahmen -->
+  <circle cx="128" cy="128" r="120" fill="url(#bgGlow)" stroke="#00c8ff" stroke-width="10" />
+  <circle cx="128" cy="128" r="108" fill="none" stroke="#00c8ff" stroke-opacity="0.2" stroke-width="2" />
+
+  <!-- Leuchtende Augen + Glanzpunkte -->
+  <g filter="url(#cyanGlow)">
+    <circle cx="88" cy="108" r="22" fill="#00c8ff" />
+    <circle cx="168" cy="108" r="22" fill="#00c8ff" />
+    <circle cx="81" cy="101" r="6.5" fill="#ffffff" />
+    <circle cx="161" cy="101" r="6.5" fill="#ffffff" />
+
+    <!-- Süßes Lächeln -->
+    <polyline points="100,170 114,184 142,184 156,170" fill="none" stroke="#00c8ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>
