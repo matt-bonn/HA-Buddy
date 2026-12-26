@@ -14,17 +14,19 @@ async def async_setup_entry(hass, entry, async_add_entities):
     )
 
 class HaBuddyBaseEntity(CoordinatorEntity):
+    _attr_has_entity_name = True
+
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="HA-Buddy",
+            name=entry.title,
             manufacturer="Community",
             model="ESPHome & Lovelace Companion",
         )
 
 class HaBuddyAssistSensor(HaBuddyBaseEntity, SensorEntity):
-    _attr_name = "HA-Buddy Assist Status"
+    _attr_name = "Assist Status"
     _attr_icon = "mdi:robot-happy"
 
     def __init__(self, coordinator, entry):
@@ -36,7 +38,7 @@ class HaBuddyAssistSensor(HaBuddyBaseEntity, SensorEntity):
         return self.coordinator.assist_state
 
 class HaBuddyReasonSensor(HaBuddyBaseEntity, SensorEntity):
-    _attr_name = "HA-Buddy Problem Reason"
+    _attr_name = "Problem Reason"
     _attr_icon = "mdi:alert-circle-outline"
 
     def __init__(self, coordinator, entry):
