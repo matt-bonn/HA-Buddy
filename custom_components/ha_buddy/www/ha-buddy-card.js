@@ -1,3 +1,48 @@
+const COLOR_THEMES = {
+  classic: {
+    label: 'Classic Cyan',
+    idle: '#00c8ff',
+    listening: '#00ff78',
+    problem: '#ffa000',
+    bg: '#000000'
+  },
+  ha_theme: {
+    label: 'Home Assistant Theme (Auto)',
+    idle: 'var(--primary-color, #03a9f4)',
+    listening: 'var(--success-color, #4caf50)',
+    problem: 'var(--warning-color, #ff9800)',
+    bg: 'var(--card-background-color, #000000)'
+  },
+  security: {
+    label: 'Security (Emerald & Red Alert)',
+    idle: '#10b981',
+    listening: '#34d399',
+    problem: '#ef4444',
+    bg: '#050b08'
+  },
+  network: {
+    label: 'Network & Mesh (Cyber Violet)',
+    idle: '#a855f7',
+    listening: '#38bdf8',
+    problem: '#f59e0b',
+    bg: '#090512'
+  },
+  solar: {
+    label: 'Energy & Solar (Amber Gold)',
+    idle: '#f59e0b',
+    listening: '#84cc16',
+    problem: '#ef4444',
+    bg: '#0c0904'
+  },
+  monochrome: {
+    label: 'Monochrome (Minimal White)',
+    idle: '#e2e8f0',
+    listening: '#ffffff',
+    problem: '#f97316',
+    bg: '#0a0a0a'
+  }
+};
+
 class HaBuddyCard extends HTMLElement {
   constructor() {
     super();
@@ -13,22 +58,32 @@ class HaBuddyCard extends HTMLElement {
 
   static getStubConfig() {
     return {
+      title: '',
+      theme: 'classic',
       assist_entity: 'sensor.ha_buddy_assist_status',
       issue_entity: 'binary_sensor.ha_buddy_problem',
       reason_entity: 'sensor.ha_buddy_problem_reason',
       ack_button_entity: 'button.ha_buddy_acknowledge_alert',
       show_status: true,
+      show_assist_pill: true,
       size: 200
     };
   }
 
   setConfig(config) {
     this._config = {
+      title: config.title || '',
+      theme: config.theme || 'classic',
+      custom_idle_color: config.custom_idle_color || '#00c8ff',
+      custom_listening_color: config.custom_listening_color || '#00ff78',
+      custom_problem_color: config.custom_problem_color || '#ffa000',
+      custom_bg_color: config.custom_bg_color || '#000000',
       assist_entity: config.assist_entity || 'sensor.ha_buddy_assist_status',
       issue_entity: config.issue_entity || 'binary_sensor.ha_buddy_problem',
       reason_entity: config.reason_entity || 'sensor.ha_buddy_problem_reason',
       ack_button_entity: config.ack_button_entity || 'button.ha_buddy_acknowledge_alert',
       show_status: config.show_status !== undefined ? config.show_status : true,
+      show_assist_pill: config.show_assist_pill !== undefined ? config.show_assist_pill : true,
       size: config.size || 200
     };
     this._render();
@@ -79,6 +134,17 @@ class HaBuddyCard extends HTMLElement {
     });
   }
 
+  _getPalette() {
+    if (this._config.theme === 'custom') {
+      return {
+        idle: this._config.custom_idle_color,
+        listening: this._config.custom_listening_color,
+        problem: this._config.custom_problem_color,
+        bg: this._config.custom_bg_color
+      };
+    }
+    return COLOR_THEMES[this._config.theme] || COLOR_THEMES.classic;
+  }
   _render() {
     if (!this._config) return;
 
@@ -87,10 +153,11 @@ class HaBuddyCard extends HTMLElement {
     const reason = this._hass?.states[this._config.reason_entity]?.state || '';
     const hasProblem = (issue === 'on' || issue === 'problem' || issue === 'true');
     const size = this._config.size;
+    const palette = this._getPalette();
 
-    let color = 'rgb(0, 200, 255)';
-    if (hasProblem) color = 'rgb(255, 160, 0)';
-    else if (assist === 'listening') color = 'rgb(0, 255, 120)';
+    let color = palette.idle;
+    if (hasProblem) color = palette.problem;
+    else if (assist === 'listening') color = palette.listening;
 
     let eyes = '';
     let brows = '';
@@ -143,15 +210,20 @@ class HaBuddyCard extends HTMLElement {
       }
     }
 
+    const titleHtml = this._config.title ? `<div class="title">${this._config.title}</div>` : '';
     const statusLabel = hasProblem ? 'problem' : 'ok';
+    const assistPill = this._config.show_assist_pill
+      ? `<span class="pill">Assist: <b>${assist}</b></span>`
+      : '';
+
     const statusHtml = this._config.show_status ? `
       <div class="status">
-        <span class="pill">Assist: <b>${assist}</b></span>
+        ${assistPill}
         <span class="pill" style="border: 1px solid ${hasProblem ? color : 'transparent'};">
           Status: <b>${statusLabel}</b>
         </span>
       </div>
-      ${hasProblem && reason ? `<div class="reason">⚠️ ${reason}</div>` : ''}
+      ${hasProblem && reason ? `<div class="reason" style="color: ${color};">⚠️ ${reason}</div>` : ''}
     ` : '';
 
     if (!this._initialized) {
@@ -162,15 +234,20 @@ class HaBuddyCard extends HTMLElement {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 14px;
-            padding: 16px 0 8px 0;
+            gap: 12px;
+            padding: 14px 0 8px 0;
             user-select: none;
+          }
+          .title {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            opacity: 0.9;
           }
           .face {
             border-radius: 50%;
-            background: #000000;
             border: 4px solid;
-            box-shadow: 0 0 20px rgba(0,0,0,0.6);
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -180,25 +257,26 @@ class HaBuddyCard extends HTMLElement {
           .face:active { transform: scale(0.97); }
           .status {
             display: flex;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
             justify-content: center;
             align-items: center;
             font-size: 13px;
             opacity: 0.9;
           }
           .pill {
-            background: rgba(255,255,255,0.08);
+            background: rgba(128,128,128,0.14);
             padding: 4px 10px;
             border-radius: 12px;
           }
           .reason {
             font-size: 12px;
-            color: rgb(255, 160, 0);
             text-align: center;
             max-width: 260px;
           }
         </style>
         <div class="wrapper">
+          <div id="title-box"></div>
           <div class="face" id="face-btn" title="Hold to pet | Double-click to acknowledge alert"></div>
           <div id="status-box"></div>
         </div>
@@ -212,9 +290,12 @@ class HaBuddyCard extends HTMLElement {
       this._initialized = true;
     }
 
+    this.shadowRoot.getElementById('title-box').innerHTML = titleHtml;
+
     const faceEl = this.shadowRoot.getElementById('face-btn');
     faceEl.style.width = `${size}px`;
     faceEl.style.height = `${size}px`;
+    faceEl.style.background = palette.bg;
     faceEl.style.borderColor = color;
     faceEl.innerHTML = `<svg viewBox="0 0 200 200" width="${size}" height="${size}">${brows}${eyes}${mouth}</svg>`;
 
@@ -225,7 +306,6 @@ class HaBuddyCard extends HTMLElement {
     return 4;
   }
 }
-
 class HaBuddyCardEditor extends HTMLElement {
   setConfig(config) {
     this._config = config;
@@ -248,6 +328,68 @@ class HaBuddyCardEditor extends HTMLElement {
 
     const container = document.createElement('div');
     container.style.cssText = 'display: flex; flex-direction: column; gap: 12px; padding: 8px 0;';
+
+    const titleLabel = document.createElement('label');
+    titleLabel.innerHTML = '<div>Card Title / Role (optional, e.g. Security):</div>';
+    const titleInput = document.createElement('input');
+    titleInput.type = 'text';
+    titleInput.value = this._config.title || '';
+    titleInput.style.cssText = 'width: 100%; padding: 6px; box-sizing: border-box;';
+    titleInput.addEventListener('change', (e) => this._valueChanged('title', e.target.value));
+    titleLabel.appendChild(titleInput);
+    container.appendChild(titleLabel);
+
+    const themeLabel = document.createElement('label');
+    themeLabel.innerHTML = '<div>Color Scheme:</div>';
+    const themeSelect = document.createElement('select');
+    themeSelect.style.cssText = 'width: 100%; padding: 6px; box-sizing: border-box;';
+
+    Object.entries(COLOR_THEMES).forEach(([key, val]) => {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = val.label;
+      if ((this._config.theme || 'classic') === key) opt.selected = true;
+      themeSelect.appendChild(opt);
+    });
+
+    const customOpt = document.createElement('option');
+    customOpt.value = 'custom';
+    customOpt.textContent = 'Custom Colors';
+    if (this._config.theme === 'custom') customOpt.selected = true;
+    themeSelect.appendChild(customOpt);
+
+    themeSelect.addEventListener('change', (e) => {
+      this._valueChanged('theme', e.target.value);
+      this._render();
+    });
+    themeLabel.appendChild(themeSelect);
+    container.appendChild(themeLabel);
+
+    if (this._config.theme === 'custom') {
+      const colorRow = document.createElement('div');
+      colorRow.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; border: 1px solid rgba(128,128,128,0.3); border-radius: 6px;';
+
+      const colorFields = [
+        { key: 'custom_idle_color', label: 'Idle Color', def: '#00c8ff' },
+        { key: 'custom_listening_color', label: 'Listening Color', def: '#00ff78' },
+        { key: 'custom_problem_color', label: 'Problem Color', def: '#ffa000' },
+        { key: 'custom_bg_color', label: 'Background Color', def: '#000000' }
+      ];
+
+      colorFields.forEach(cf => {
+        const cLabel = document.createElement('label');
+        cLabel.style.cssText = 'display: flex; align-items: center; justify-content: space-between; font-size: 12px;';
+        cLabel.textContent = cf.label + ': ';
+        const cInput = document.createElement('input');
+        cInput.type = 'color';
+        cInput.value = this._config[cf.key] || cf.def;
+        cInput.addEventListener('change', (e) => this._valueChanged(cf.key, e.target.value));
+        cLabel.appendChild(cInput);
+        colorRow.appendChild(cLabel);
+      });
+
+      container.appendChild(colorRow);
+    }
 
     const fields = [
       { key: 'assist_entity', label: 'Assist Status Entity', type: 'text' },
@@ -273,20 +415,24 @@ class HaBuddyCardEditor extends HTMLElement {
       container.appendChild(label);
     });
 
-        const checkLabel = document.createElement('label');
-    checkLabel.style.cssText = 'display: flex; align-items: center; gap: 8px;';
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.checked = this._config.show_status !== false;
-    checkbox.addEventListener('change', (e) => {
-      this._valueChanged('show_status', e.target.checked);
-    });
-    const checkText = document.createElement('span');
-    checkText.textContent = 'Show status pills below face';
+    const checks = [
+      { key: 'show_status', label: 'Show status pills below face', def: true },
+      { key: 'show_assist_pill', label: 'Show Assist pill (disable for Security/Network Buddys)', def: true }
+    ];
 
-    checkLabel.appendChild(checkbox);
-    checkLabel.appendChild(checkText);
-    container.appendChild(checkLabel);
+    checks.forEach(ch => {
+      const checkLabel = document.createElement('label');
+      checkLabel.style.cssText = 'display: flex; align-items: center; gap: 8px;';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = this._config[ch.key] !== undefined ? this._config[ch.key] : ch.def;
+      checkbox.addEventListener('change', (e) => this._valueChanged(ch.key, e.target.checked));
+      const checkText = document.createElement('span');
+      checkText.textContent = ch.label;
+      checkLabel.appendChild(checkbox);
+      checkLabel.appendChild(checkText);
+      container.appendChild(checkLabel);
+    });
 
     this.appendChild(container);
   }
